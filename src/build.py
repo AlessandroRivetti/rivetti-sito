@@ -218,7 +218,8 @@ def contatti():
 def preventivo():
     p = pagina('preventivo')
     body = '\n'.join([
-        C.phero(p, 'Richiedi un preventivo gratuito', 'Compila il modulo: un tecnico di Rivetti Impianti ti darà tutte le informazioni che servono.', cta=False),
+        C.phero(p, 'Richiedi un preventivo gratuito', 'Compila il modulo: un tecnico di Rivetti Impianti ti darà tutte le informazioni che servono.', cta=False,
+                foto='assets/sfondi/preventivo-tecnico-hero.jpg'),
         C.preventivo_section(p)])
     return p, doc(p, body, dialoghi=False)
 

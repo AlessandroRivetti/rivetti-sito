@@ -300,7 +300,7 @@ def cta_pair(page_key, dove='preventivo.html', servizio='Sopralluogo', luce=True
             f'<a class="btn {b2}" href="{qa(wa_for(page_key))}" target="_blank" rel="noopener">{WA}{esc(c2)}</a>')
 
 
-def phero(p, h1, lead, visual=None, crumbs=True, tags=None, cta=True):
+def phero(p, h1, lead, visual=None, crumbs=True, tags=None, cta=True, foto=None):
     bc = ''
     if crumbs:
         bc = ('<nav class="crumbs" aria-label="Percorso di navigazione"><ol><li><a href="index.html">Home</a></li>'
@@ -309,7 +309,8 @@ def phero(p, h1, lead, visual=None, crumbs=True, tags=None, cta=True):
               + '</ol></nav>')
     vis_html = f'<div class="phero-vis">{visual}</div>' if visual else ''
     tag_html = ('<ul class="phero-tags">' + ''.join(f'<li>{esc(t)}</li>' for t in tags) + '</ul>') if tags else ''
-    return f'''<section class="phero{' has-vis' if visual else ''}">
+    sfondo = f' style="--ph-foto:url(\'{qa(foto)}\')"' if foto else ''
+    return f'''<section class="phero{' has-vis' if visual else ''}{' phero-foto' if foto else ''}"{sfondo}>
   <div class="phero-in">
     <div class="phero-text">
       {bc}

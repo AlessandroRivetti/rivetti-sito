@@ -1182,3 +1182,9 @@ dialog.modal.gal-modal .modal-x{background:#fff;color:#0b1d36}
 .prev-ok:focus{outline:0}
 @media (max-width:820px){#prevForm{grid-template-columns:1fr;padding:22px}.prev-ok{padding:32px 22px}}
 @media (max-width:420px){.prev-consumo{grid-template-columns:1fr}}
+
+/* ===== Hero con foto (pagina Preventivo): foto del tecnico + overlay navy 72% ===== */
+.phero-foto{background:linear-gradient(rgba(13,35,70,.72),rgba(13,35,70,.72)),var(--ph-foto) 60% 0%/cover no-repeat,#0d2d58}
+.phero-foto::before,.phero-foto::after{display:none}
+.phero-foto h1,.phero-foto .lead{text-shadow:0 2px 18px rgba(8,20,45,.45)}
+@media (max-width:700px){.phero-foto{background-position:center,72% 0%,center}}
