@@ -1170,3 +1170,15 @@ dialog.modal.gal-modal .modal-x{background:#fff;color:#0b1d36}
 .sv-cap{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 11px;text-align:left;color:#fff;font:600 .82rem/1.35 var(--f-display);background:linear-gradient(180deg,transparent,rgba(10,35,71,.88))}
 @media (max-width:520px){.sv-grid{grid-template-columns:1fr}.sv-cap{font-size:.86rem}}
 .sv-ph img.sv-img{object-position:center 62%}
+
+/* ===== Pagina «Richiedi un preventivo»: stesso box del modulo contatti ===== */
+#prevForm{padding:32px;border-radius:24px;background:#fff;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#prevForm .full{grid-column:1/-1}
+.prev-consumo{display:grid;grid-template-columns:1fr 140px;gap:10px}
+.prev-ok{padding:44px 32px;border-radius:24px;background:#fff;box-shadow:var(--shadow);text-align:center;color:var(--blue-d)}
+.prev-ok[hidden]{display:none}
+.prev-ok svg{color:var(--green-d);margin-bottom:14px}
+.prev-ok p{margin:0;font:600 1.2rem/1.5 var(--f-display);color:var(--ink)}
+.prev-ok:focus{outline:0}
+@media (max-width:820px){#prevForm{grid-template-columns:1fr;padding:22px}.prev-ok{padding:32px 22px}}
+@media (max-width:420px){.prev-consumo{grid-template-columns:1fr}}

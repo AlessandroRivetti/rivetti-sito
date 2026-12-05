@@ -82,7 +82,7 @@ def _fin():
 
 
 def _cta(servizio, testo='Aderisci all’Offerta'):
-    return f'<a class="btn btn-primary of-cta" href="#contatti" data-service="{servizio}">{testo} &rarr;</a>'
+    return f'<a class="btn btn-primary of-cta" href="preventivo.html" data-service="{servizio}">{testo} &rarr;</a>'
 
 
 def card_fv(o):
@@ -140,7 +140,7 @@ def sezioni(p):
       <h2>Investi oggi, distribuisci la spesa nel tempo</h2>
       <p>Per tutte le soluzioni di questa pagina è possibile richiedere un finanziamento a tasso agevolato: avvii subito il tuo impianto e dilazioni l&rsquo;investimento, anche insieme alla detrazione fiscale. Le condizioni dipendono dalla valutazione della società finanziaria.</p>
     </div>
-    <a class="btn btn-light" href="#contatti" data-service="Fotovoltaico domestico">Chiedi un preventivo con finanziamento &rarr;</a>
+    <a class="btn btn-light" href="preventivo.html" data-service="Fotovoltaico domestico">Chiedi un preventivo con finanziamento &rarr;</a>
   </div>
 </section>
 

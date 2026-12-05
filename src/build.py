@@ -50,6 +50,9 @@ PAGINE = {
     'contatti': dict(path='/contatti.html', file='contatti.html', crumbs=[('Contatti', '/contatti.html')],
                      title='Contatti e Richiesta di Sopralluogo | Rivetti Impianti',
                      desc='Contatta Rivetti Impianti: telefono, WhatsApp, email e modulo per richiedere un sopralluogo o un preventivo.'),
+    'preventivo': dict(path='/preventivo.html', file='preventivo.html', crumbs=[('Richiedi un preventivo', '/preventivo.html')],
+                       title='Richiedi un Preventivo Gratuito | Rivetti Impianti',
+                       desc='Richiedi un preventivo gratuito a Rivetti Impianti: compila il modulo con comune, CAP, tipo di tetto e consumo, un tecnico ti darà tutte le informazioni.'),
     'lavora-con-noi': dict(path='/lavora-con-noi.html', file='lavora-con-noi.html', crumbs=[('Lavora con noi', '/lavora-con-noi.html')],
                            title='Lavora con noi | Rivetti Impianti',
                            desc='Candidati a Rivetti Impianti: invia il tuo curriculum per posizioni di tecnico, installatore o professionista nel fotovoltaico e nella termoidraulica.'),
@@ -65,7 +68,7 @@ def pagina(key):
     schema = []
     if key == 'home':
         schema = [C.schema_azienda()]
-    elif key == 'contatti':
+    elif key in ('contatti', 'preventivo'):
         schema = [C.schema_azienda(), C.schema_briciole(p)]
     elif key in ('privati', 'imprese', 'pa'):
         schema = [C.schema_briciole(p), C.schema_faq(key)]
@@ -108,7 +111,7 @@ def home():
       <span class="hero-tag">{H['tag']}</span>
       <h1 class="hero-title">{H['titolo']}</h1>
       <p class="hero-subtitle">{H['sottotitolo']}</p>
-      <div class="hero-actions cta"><a class="btn btn-light" href="#contatti" data-service="Sopralluogo">{H['cta1']} &rarr;</a>
+      <div class="hero-actions cta"><a class="btn btn-light" href="preventivo.html" data-service="Sopralluogo">{H['cta1']} &rarr;</a>
         <a class="btn btn-wa" href="{C.qa(C.wa_for('home'))}" target="_blank" rel="noopener">{C.WA}{H['cta2']} &rarr;</a></div>
     </div>
   </div>
@@ -212,6 +215,14 @@ def contatti():
     return p, doc(p, body)
 
 
+def preventivo():
+    p = pagina('preventivo')
+    body = '\n'.join([
+        C.phero(p, 'Richiedi un preventivo gratuito', 'Compila il modulo: un tecnico di Rivetti Impianti ti darà tutte le informazioni che servono.', cta=False),
+        C.preventivo_section(p)])
+    return p, doc(p, body, dialoghi=False)
+
+
 def lavora_con_noi():
     p = pagina('lavora-con-noi')
     return p, doc(p, LAV.corpo(p), dialoghi=False, scripts=('ri.js', 'lavora.js', 'site.js'))
@@ -234,7 +245,7 @@ def pagina_404():
     body = f'''<section class="phero"><div class="phero-in"><div class="phero-text">
   <h1>Pagina non trovata</h1>
   <p class="lead">La pagina che cerchi non esiste o è stata spostata. Puoi ripartire da qui:</p>
-  <div class="cta"><a class="btn btn-light" href="/index.html">Torna alla Home</a><a class="btn btn-outline-light" href="/contatti.html">Contatti</a></div>
+  <div class="cta"><a class="btn btn-light" href="/index.html">Torna alla Home</a><a class="btn btn-outline-light" href="/preventivo.html">Contatti</a></div>
 </div></div></section>
 <section class="sec intro">
   {C.sec_head('Dove vuoi andare?', 'I nostri percorsi')}
@@ -422,7 +433,7 @@ def main():
     if attivi:
         funzioni.append(realizzazioni)
         funzioni += [(lambda r=r: progetto(r)) for r in attivi]
-    funzioni += [lavora_con_noi, offerte, contatti, pagina_404]
+    funzioni += [lavora_con_noi, offerte, contatti, preventivo, pagina_404]
     # niente file orfani: pagine di dettaglio o elenco di build precedenti che ora non devono esistere
     voluti = {'realizzazioni.html'} if attivi else set()
     voluti |= {P.pagina_progetto(r) for r in attivi}

@@ -180,7 +180,7 @@ def nav(p, pre=''):
         f'<a href="{pre}index.html#informazioni">Chi siamo</a>',
         f'<a href="{pre}lavora-con-noi.html"{act("lavora-con-noi")}{cur("lavora-con-noi")}>Lavora con noi</a>',
         f'<a class="nav-offerte{" active" if p["key"] == "offerte" else ""}" href="{pre}offerte.html" data-spy="offerte"{cur("offerte")}>Offerte</a>',
-        f'<a href="{"#contatti" if home else pre + "contatti.html"}" data-spy="contatti"{act("contatti")}{cur("contatti")}>Contatti</a>',
+        f'<a href="{pre}preventivo.html" data-spy="contatti"{act("preventivo")}{cur("preventivo")}>Contatti</a>',
         f'<a href="{H("recensioni")}" data-spy="recensioni" data-rev hidden>Cosa dicono di noi</a>',
     ]
     brand_href = '#home' if home else f'{pre}index.html'
@@ -216,7 +216,7 @@ def footer(p, pre=''):
     if ha_realizzazioni():
         nav_links.append(('Realizzazioni', f'{pre}realizzazioni.html'))
     nav_links += [('Offerte', f'{pre}offerte.html'), ('Bonus &amp; Incentivi', H('incentivi')), ('Chi siamo', f'{pre}index.html#informazioni'), ('Lavora con noi', f'{pre}lavora-con-noi.html'),
-                  ('Contatti', f'{pre}contatti.html'), ('Cosa dicono di noi', H('recensioni'))]
+                  ('Contatti', f'{pre}preventivo.html'), ('Cosa dicono di noi', H('recensioni'))]
     links = ''.join(f'<a href="{h}"{" data-rev hidden" if h.endswith("#recensioni") else ""}>{l}</a>' for l, h in nav_links)
     logo = f'{pre}{D.SITO["logo_chiaro"]}'
     return f'''<footer>
@@ -291,7 +291,7 @@ def hero_visual(art_key, chiave):
     return ART[art_key]
 
 
-def cta_pair(page_key, dove='#contatti', servizio='Sopralluogo', luce=True):
+def cta_pair(page_key, dove='preventivo.html', servizio='Sopralluogo', luce=True):
     """I due CTA principali: Richiedi un sopralluogo + Parla con un tecnico (WhatsApp)."""
     b1 = 'btn-light' if luce else 'btn-primary'
     b2 = 'btn-wa'
@@ -394,7 +394,7 @@ def incentivi_section():
 {incentivi_cards()}  </div>
   <div class="bonus-foot rv" style="--i:3">
     <span>{esc(I['nota_foot'])}</span>
-    <a href="#contatti" data-service="Bonus e incentivi">Richiedi informazioni &rarr;</a>
+    <a href="preventivo.html" data-service="Bonus e incentivi">Richiedi informazioni &rarr;</a>
   </div>
 </section>'''
 
@@ -429,7 +429,7 @@ def incentivi_dialogs():
 {voci}  </div>
   <p class="modal-note">{nota}</p>
   <p class="modal-fonti">Fonti ufficiali per approfondire: {fonti}</p>
-  <div class="modal-foot"><span>Valutiamo insieme gli strumenti applicabili al tuo intervento.</span><a class="btn btn-primary" href="#contatti" data-service="Bonus e incentivi" data-close>Richiedi informazioni &rarr;</a></div>
+  <div class="modal-foot"><span>Valutiamo insieme gli strumenti applicabili al tuo intervento.</span><a class="btn btn-primary" href="preventivo.html" data-service="Bonus e incentivi" data-close>Richiedi informazioni &rarr;</a></div>
 </dialog>
 '''
     return out
@@ -501,7 +501,7 @@ def quote_form(tipo=''):
     </form>'''
 
 
-def contact_section(p, titolo='Richiedi un preventivo o un sopralluogo', lead=None, tipo=''):
+def contact_section(p, titolo='Richiedi un preventivo o un sopralluogo', lead=None, tipo='', form=None):
     lead = lead or 'Chiamaci, scrivici su WhatsApp o compila il modulo: ti ricontatteremo per un sopralluogo e un preventivo dettagliato.'
     tel_noscript = ' · '.join(D.TELEFONI)
     return f'''<section class="sec contact" id="contatti">
@@ -511,9 +511,65 @@ def contact_section(p, titolo='Richiedi un preventivo o un sopralluogo', lead=No
       <div class="phone-cards">{phone_cards()}</div>
       {info_list()}
     </div>
-    {quote_form(tipo)}
+    {form or quote_form(tipo)}
   </div>
 </section>'''
+
+
+# ---------------------------------------------------------------- pagina dedicata «Richiedi un preventivo»
+MESSAGGIO_PREVENTIVO = 'Da oggi puoi dire addio alla bolletta salata anche tu! Uno dei nostri tecnici ti darà tutte le informazioni che servono. Grazie!'
+
+
+def prev_form():
+    """Modulo della pagina preventivo.html. Campi: nome, cognome, comune, CAP, tipo di tetto, consumo, privacy.
+    Telefono ed email servono al tecnico per ricontattare il cliente (email facoltativa)."""
+    return f'''<div class="prev-box">
+    <form id="prevForm" method="post" novalidate>
+      <div class="field"><label for="p-nome">Nome *</label><input id="p-nome" name="nome" type="text" autocomplete="given-name" minlength="2" maxlength="60" required></div>
+      <div class="field"><label for="p-cognome">Cognome *</label><input id="p-cognome" name="cognome" type="text" autocomplete="family-name" minlength="2" maxlength="60" required></div>
+      <div class="field"><label for="p-tel">Telefono *</label><input id="p-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9+\\s.\\-\\(\\)]{{6,20}}" title="Inserisci un numero di telefono valido" maxlength="20" required></div>
+      <div class="field"><label for="p-email">Email <span class="opt">(facoltativa)</span></label><input id="p-email" name="email" type="email" autocomplete="email" maxlength="120"></div>
+      <div class="field"><label for="p-comune">Comune *</label><input id="p-comune" name="comune" type="text" autocomplete="address-level2" maxlength="60" required></div>
+      <div class="field"><label for="p-cap">CAP *</label><input id="p-cap" name="cap" type="text" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{{5}}" title="Inserisci un CAP di 5 cifre" maxlength="5" required></div>
+      <div class="field">
+        <label for="p-tetto">Tipo di tetto *</label>
+        <select id="p-tetto" name="tetto" required>
+          <option value="" disabled selected>Seleziona&hellip;</option>
+          <option>Inclinato</option>
+          <option>Piano</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="p-consumo">Consumo (kWh/anno oppure &euro;/anno) *</label>
+        <div class="prev-consumo">
+          <input id="p-consumo" name="consumo" type="number" inputmode="decimal" min="1" step="any" required>
+          <select id="p-unita" name="unita" aria-label="Unit&agrave; di misura del consumo">
+            <option>kWh/anno</option>
+            <option>&euro;/anno</option>
+          </select>
+        </div>
+      </div>
+      <div class="field full hp" aria-hidden="true"><label>Non compilare<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+      <input type="hidden" name="pagina"><input type="hidden" name="referrer"><input type="hidden" name="servizio"><input type="hidden" name="note">
+      <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_content"><input type="hidden" name="utm_term">
+      <div class="field full check">
+        <input id="p-privacy" type="checkbox" name="privacy" required>
+        <label for="p-privacy">Dichiaro di aver letto l&rsquo;<a href="privacy.html" target="_blank" rel="noopener">Informativa Privacy</a> e accetto i termini e le condizioni relativi al trattamento dei dati personali. *</label>
+      </div>
+      <button class="btn btn-primary full" type="submit" id="prevBtn">Invia richiesta &rarr;</button>
+      <p class="form-msg full" id="prevMsg" role="status" aria-live="polite"></p>
+    </form>
+    <div class="prev-ok" id="prevOk" role="status" tabindex="-1" hidden>
+      <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p>{MESSAGGIO_PREVENTIVO}</p>
+    </div>
+  </div>'''
+
+
+def preventivo_section(p):
+    return contact_section(p, 'Parliamo del tuo impianto',
+                           'Descrivici ciò di cui hai bisogno. Puoi chiamarci, scriverci su WhatsApp oppure utilizzare il modulo: raccoglieremo le informazioni necessarie e, quando serve, organizzeremo un sopralluogo.',
+                           form=prev_form())
 
 
 # ---------------------------------------------------------------- recensioni
@@ -729,7 +785,7 @@ def progetto_body(p, r):
     c1, c2 = D.CTA_PAGINE['progetto']
     sezioni.append(f'''<section class="sec prog-cta" id="parliamone" aria-labelledby="pc-t">
   <div class="pc-in"><h2 id="pc-t">Hai un progetto simile?</h2><p>Raccontaci la tua esigenza: valuteremo insieme la soluzione più adatta.</p>
-    <div class="cta"><a class="btn btn-light" href="#contatti">{esc(c1)} &rarr;</a>
+    <div class="cta"><a class="btn btn-light" href="preventivo.html">{esc(c1)} &rarr;</a>
     <a class="btn btn-wa" href="{qa(wa_for('progetto'))}" target="_blank" rel="noopener">{WA}{esc(c2)}</a></div></div>
 </section>''')
     img = r.get('immagine')
@@ -873,7 +929,7 @@ def servizio_privato(s):
       {vis(s)}
       <div class="svc-text"><span class="tag">{esc(s['tag'])}</span><h3>{esc(s['titolo'])}</h3>
         <dl class="svc-dl">{dl}</dl>{pts}
-        <a class="btn btn-primary btn-sm" href="#contatti" data-service="{qa(s['opzione'])}">{D.CTA_PRIMARIA} &rarr;</a></div>
+        <a class="btn btn-primary btn-sm" href="preventivo.html" data-service="{qa(s['opzione'])}">{D.CTA_PRIMARIA} &rarr;</a></div>
       {passi}
     </article>
 '''
@@ -893,7 +949,7 @@ def impianto_esistente_section(p, E=None, cta=True):
     voci = ''.join(f'<li>{esc(x)}</li>' for x in E['voci'])
     vi = f'<p class="have-li-t">{esc(E["voci_intro"])}</p>' if E.get('voci_intro') else ''
     bott = (f'''
-      <div class="cta"><a class="btn btn-light" href="#contatti" data-service="{qa(E['servizio'])}">{esc(E['cta'])} &rarr;</a>
+      <div class="cta"><a class="btn btn-light" href="preventivo.html" data-service="{qa(E['servizio'])}">{esc(E['cta'])} &rarr;</a>
       <a class="btn btn-wa" href="{qa(wa_url(testo=E['whatsapp']))}" target="_blank" rel="noopener">{WA}{esc(D.CTA_PAGINE.get(p['key'], (0, D.CTA_SECONDARIA))[1])}</a></div>''') if cta else ''
     t2 = f'<p>{esc(E["testo2"])}</p>' if E.get('testo2') else ''
     fr = f'<p class="have-frase">{esc(E["frase"])}</p>' if E.get('frase') else ''
@@ -916,7 +972,7 @@ def _ambiti(lista):
 
 
 def _pa_cta(opzione, luce=False):
-    return f'<a class="btn {"btn-light" if luce else "btn-primary"} btn-sm" href="#contatti" data-service="{qa(opzione)}">{esc(D.CTA_PAGINE["pa"][0])} &rarr;</a>'
+    return f'<a class="btn {"btn-light" if luce else "btn-primary"} btn-sm" href="preventivo.html" data-service="{qa(opzione)}">{esc(D.CTA_PAGINE["pa"][0])} &rarr;</a>'
 
 
 def _pa_par(s):
@@ -998,7 +1054,7 @@ def pa_incentivi_section():
     <div class="inc-head"><span class="eyebrow">{esc(I['eyebrow'])}</span><h2 id="inc-t">{esc(I['titolo'])}</h2>{_fv_par(I['paragrafi'])}</div>
     <div class="inc-cols">{col(I['noi_t'], I['noi'])}{col(I['ente_t'], I['ente'])}</div>
     <p class="inc-frase">{esc(I['frase'])}</p>
-    <div class="inc-cta"><a class="btn btn-primary" href="#contatti" data-service="{qa(I['servizio'])}">{esc(I['cta'])} &rarr;</a></div>
+    <div class="inc-cta"><a class="btn btn-primary" href="preventivo.html" data-service="{qa(I['servizio'])}">{esc(I['cta'])} &rarr;</a></div>
   </div>
 </section>'''
 
@@ -1019,7 +1075,7 @@ def pa_finale(p):
   <div class="fv-fin-in">
     <h2 id="paf-t">{esc(F['titolo'])}</h2>
     <p class="fv-fin-q">{esc(F['frase'])}</p>
-    <div class="cta"><a class="btn btn-light" href="#contatti" data-service="Riqualificazione energetica edifici pubblici">{esc(c1)} &rarr;</a>
+    <div class="cta"><a class="btn btn-light" href="preventivo.html" data-service="Riqualificazione energetica edifici pubblici">{esc(c1)} &rarr;</a>
     <a class="btn btn-wa" href="{qa(wa_for('pa'))}" target="_blank" rel="noopener">{WA}{esc(c2)}</a></div>
   </div>
 </section>'''
@@ -1050,7 +1106,7 @@ def imp_principale(s):
       {vis(s)}
       <div class="svc-text"><span class="tag">{esc(s['tag'])}</span><h3>{esc(s['titolo'])}</h3>
         <p class="imp-lead">{esc(s['testo'])}</p>{extra}
-        <a class="btn btn-primary btn-sm" href="#contatti" data-service="{qa(s['opzione'])}">{esc(D.CTA_PAGINE['imprese'][0])} &rarr;</a></div>
+        <a class="btn btn-primary btn-sm" href="preventivo.html" data-service="{qa(s['opzione'])}">{esc(D.CTA_PAGINE['imprese'][0])} &rarr;</a></div>
       {passi}
     </article>
 '''
@@ -1079,7 +1135,7 @@ def om_section():
         {_fv_par(s['paragrafi'])}
         <p class="om-key">{esc(s['frase'])}</p>
         <p class="om-mod">{esc(s['aggiunta'])}</p>
-        <a class="btn btn-light" href="#contatti" data-service="{qa(s['opzione'])}">{esc(D.CTA_PAGINE['imprese'][0])} &rarr;</a>
+        <a class="btn btn-light" href="preventivo.html" data-service="{qa(s['opzione'])}">{esc(D.CTA_PAGINE['imprese'][0])} &rarr;</a>
       </div>
       {vis(s, 'vis om-vis')}
     </div>
@@ -1107,7 +1163,7 @@ def imp_card(s):
       {vis(s)}
       <div class="imp-body"><span class="tag">{esc(s['tag'])}</span><h3>{esc(s.get('titolo_sez', s['titolo']))}</h3>
         {_fv_par(testo)}{punti}{forte}{nota}
-        <a class="btn btn-primary btn-sm" href="#contatti" data-service="{qa(s['opzione'])}">{esc(D.CTA_PAGINE['imprese'][0])} &rarr;</a></div>
+        <a class="btn btn-primary btn-sm" href="preventivo.html" data-service="{qa(s['opzione'])}">{esc(D.CTA_PAGINE['imprese'][0])} &rarr;</a></div>
     </article>
 '''
 
@@ -1179,7 +1235,7 @@ def privati_fv_sections():
   <div class="fv-fin-in">
     <h2 id="fvf-t">{esc(Fi['titolo'])}</h2>
     <p class="fv-fin-q">{esc(Fi['frase'])}</p>
-    <div class="cta"><a class="btn btn-light" href="#contatti" data-service="{qa(Fi['servizio'])}">{esc(Fi['cta'])} &rarr;</a>
+    <div class="cta"><a class="btn btn-light" href="preventivo.html" data-service="{qa(Fi['servizio'])}">{esc(Fi['cta'])} &rarr;</a>
     <a class="btn btn-wa" href="{qa(wa_for('privati_fv'))}" target="_blank" rel="noopener">{WA}{esc(D.CTA_SECONDARIA)}</a></div>
   </div>
 </section>'''
@@ -1226,14 +1282,14 @@ def privati_man_sections():
     s5 = f'''<section class="sec man-sec" id="{e['id']}" aria-labelledby="man-e-t">
   <div class="man-2">
     <div class="man-col"><span class="eyebrow">{esc(e['eyebrow'])}</span><h2 id="man-e-t">{esc(e['titolo'])}</h2>{_man_par(e['paragrafi'][:2])}</div>
-    <div class="man-col">{_man_par(e['paragrafi'][2:])}<p class="fv-strong man-strong">{esc(e['frase'])}</p><p class="man-cta"><a class="btn btn-primary btn-sm" href="#contatti" data-service="{qa('Lavaggio moduli fotovoltaici')}">{esc(D.IMPIANTO_ESISTENTE['cta'])} &rarr;</a></p></div>
+    <div class="man-col">{_man_par(e['paragrafi'][2:])}<p class="fv-strong man-strong">{esc(e['frase'])}</p><p class="man-cta"><a class="btn btn-primary btn-sm" href="preventivo.html" data-service="{qa('Lavaggio moduli fotovoltaici')}">{esc(D.IMPIANTO_ESISTENTE['cta'])} &rarr;</a></p></div>
   </div>
 </section>'''
     f = M['termografia']
     s6 = f'''<section class="sec man-sec man-alt" id="{f['id']}" aria-labelledby="man-f-t">
   <div class="man-2">
     <div class="man-col"><span class="eyebrow">{esc(f['eyebrow'])}</span><h2 id="man-f-t">{esc(f['titolo'])}</h2>{_man_par(f['paragrafi'])}{_man_ul(f['voci'])}</div>
-    <div class="man-col"><p>{esc(f['chiusura'])}</p><p class="man-cta"><a class="btn btn-primary btn-sm" href="#contatti" data-service="{qa('Termografia impianti fotovoltaici')}">{esc(D.IMPIANTO_ESISTENTE['cta'])} &rarr;</a></p></div>
+    <div class="man-col"><p>{esc(f['chiusura'])}</p><p class="man-cta"><a class="btn btn-primary btn-sm" href="preventivo.html" data-service="{qa('Termografia impianti fotovoltaici')}">{esc(D.IMPIANTO_ESISTENTE['cta'])} &rarr;</a></p></div>
   </div>
 </section>'''
     g = M['investimento']
@@ -1254,7 +1310,7 @@ def privati_man_finale(p):
     <h2 id="man-fin-t">{esc(F['titolo'])}</h2>
     {_man_par(F['paragrafi'])}
     <p class="fv-fin-q">{esc(F['frase'])}</p>
-    <div class="cta"><a class="btn btn-light" href="#contatti" data-service="{qa(E['servizio'])}">{esc(E['cta'])} &rarr;</a>
+    <div class="cta"><a class="btn btn-light" href="preventivo.html" data-service="{qa(E['servizio'])}">{esc(E['cta'])} &rarr;</a>
     <a class="btn btn-wa" href="{qa(wa_url(testo=E['whatsapp']))}" target="_blank" rel="noopener">{WA}{esc(D.CTA_SECONDARIA)}</a></div>
   </div>
 </section>'''
@@ -1305,7 +1361,7 @@ def imprese_finale(p):
   <div class="fv-fin-in">
     <h2 id="imf-t">{esc(F['titolo'])}</h2>
     <p class="fv-fin-q big">{esc(F['frase'])}</p>
-    <div class="cta"><a class="btn btn-light" href="#contatti" data-service="Fotovoltaico industriale">{esc(c1)} &rarr;</a>
+    <div class="cta"><a class="btn btn-light" href="preventivo.html" data-service="Fotovoltaico industriale">{esc(c1)} &rarr;</a>
     <a class="btn btn-wa" href="{qa(wa_for('imprese'))}" target="_blank" rel="noopener">{WA}{esc(c2)}</a></div>
   </div>
 </section>'''
@@ -1373,7 +1429,7 @@ def simulatore_widget(sid='simulatore'):
     </div>
   </div>
   <p class="sim-nota">{esc(S['nota'])}</p>
-  <div class="sim-cta"><a class="btn btn-primary" href="#contatti" data-service="Fotovoltaico domestico" data-sim-cta>{esc(S['cta'])} &rarr;</a>
+  <div class="sim-cta"><a class="btn btn-primary" href="preventivo.html" data-service="Fotovoltaico domestico" data-sim-cta>{esc(S['cta'])} &rarr;</a>
     <a class="btn btn-wa" href="{qa(wa_for('privati_fv'))}" target="_blank" rel="noopener">{WA}Scrivici su WhatsApp</a></div>
 </section>'''
 
@@ -1415,7 +1471,7 @@ def finanziamenti_section(sid='finanziamenti'):
   <p class="fin-testo">{esc(F['testo'])}</p>
   <div class="fin-grid">{cards}</div>
   <p class="fin-nota">{esc(F['nota'])}</p>
-  <div class="fin-cta"><a class="btn btn-primary" href="#contatti" data-service="Fotovoltaico domestico" data-msg="{qa(F['messaggio'])}">{esc(F['cta'])} &rarr;</a>
+  <div class="fin-cta"><a class="btn btn-primary" href="preventivo.html" data-service="Fotovoltaico domestico" data-msg="{qa(F['messaggio'])}">{esc(F['cta'])} &rarr;</a>
     <a class="btn btn-wa" href="{qa(wa_url(testo=F['messaggio']))}" target="_blank" rel="noopener">{WA}Scrivici su WhatsApp</a></div>
 </section>'''
 

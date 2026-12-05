@@ -403,7 +403,7 @@ def _hero(s):
       <span class="sv-tag">{esc(m['nome'])}</span>
       <h1>{esc(s['h1'])}</h1>
       <p class="sv-lead">{esc(s['lead'])}</p>
-      <div class="sv-cta-row"><a class="btn btn-light" href="#contatti" data-service="{qa(s['opzione'])}">Richiedi una consulenza gratuita &rarr;</a>
+      <div class="sv-cta-row"><a class="btn btn-light" href="preventivo.html" data-service="{qa(s['opzione'])}">Richiedi una consulenza gratuita &rarr;</a>
         <a class="btn btn-ghost" href="{wa}" target="_blank" rel="noopener">{C.WA}Parla con un tecnico</a></div>
     </div>
     <div class="sv-hero-vis" aria-hidden="true">{_svg(s['icona'], 'sv-big')}</div>
@@ -481,7 +481,7 @@ def _cta(s):
   <div class="sv-cta-in">
     <h2 id="sv-cta-t">Richiedi una consulenza o un preventivo gratuito</h2>
     <p>Raccontaci la tua situazione: un tecnico ti ascolta, valuta il caso e ti propone la soluzione più adatta, senza impegno.</p>
-    <div class="sv-cta-row"><a class="btn btn-light" href="#contatti" data-service="{qa(s['opzione'])}">Richiedi una consulenza gratuita &rarr;</a>
+    <div class="sv-cta-row"><a class="btn btn-light" href="preventivo.html" data-service="{qa(s['opzione'])}">Richiedi una consulenza gratuita &rarr;</a>
       <a class="btn btn-ghost" href="{wa}" target="_blank" rel="noopener">{C.WA}Scrivici su WhatsApp</a></div>
   </div>
 </section>'''

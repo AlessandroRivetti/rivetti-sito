@@ -176,6 +176,14 @@
   if (job) job.href = 'mailto:' + RI.MAIL_TO + '?subject=' + encodeURIComponent('Candidatura – Lavora con noi') +
     '&body=' + encodeURIComponent('Buongiorno,\nmi chiamo … e mi propongo come (tecnico / installatore / professionista).\nAllego il mio curriculum.\n\nRecapiti: \nZona di residenza: \n\nGrazie.');
 
+  /* ============ PULSANTI «RICHIEDI UN PREVENTIVO»: aprono preventivo.html portando con sé il servizio scelto ============ */
+  $$('a[data-service][href^="preventivo.html"]').forEach(a => {
+    const u = new URL(a.getAttribute('href'), location.href);
+    u.searchParams.set('servizio', a.dataset.service);
+    if (a.dataset.msg) u.searchParams.set('note', a.dataset.msg);
+    a.setAttribute('href', 'preventivo.html' + u.search);
+  });
+
   /* ============ PULSANTI "RICHIEDI UN SOPRALLUOGO": preselezionano il servizio ============ */
   $$('[data-service]').forEach(a => a.addEventListener('click', () => {
     const sel = $('#servizio'), v = a.dataset.service;
@@ -222,6 +230,52 @@
     });
   }
 
+  /* ============ PAGINA PREVENTIVO ============
+     Campi precompilati dall'indirizzo (simulatore): comune, tetto, consumo, unita. Il testo di conferma compare
+     solo quando la richiesta è stata consegnata; se la consegna non riesce si apre la posta con il messaggio pronto. */
+  const pf = $('#prevForm');
+  if (pf && window.RI) {
+    const pmsg = $('#prevMsg'), pbtn = $('#prevBtn'), pok = $('#prevOk');
+    const setMsg = (t, cls) => { pmsg.textContent = t; pmsg.className = 'form-msg full ' + (cls || ''); };
+    const q = new URLSearchParams(location.search);
+    const pre = (name, val) => { if (val && pf.elements[name]) { const el = pf.elements[name];
+      if (el.tagName === 'SELECT') { if ([...el.options].some(o => o.value === val || o.text === val)) el.value = [...el.options].find(o => o.value === val || o.text === val).value; }
+      else el.value = val; } };
+    pre('comune', (q.get('comune') || '').slice(0, 60)); pre('tetto', q.get('tetto')); pre('unita', q.get('unita'));
+    const cq = parseFloat(q.get('consumo')); if (cq > 0) pre('consumo', String(cq));
+    const fillP = () => Object.keys(ctx).forEach(k => { if (pf.elements[k]) pf.elements[k].value = ctx[k]; });
+    fillP();
+    if (pf.elements.servizio) pf.elements.servizio.value = (q.get('servizio') || '').slice(0, 120);
+    if (pf.elements.note) pf.elements.note.value = (q.get('note') || '').slice(0, 300);
+    pf.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (pf._honey.value) return;                                     // antispam
+      if (!pf.checkValidity()) { pf.reportValidity(); setMsg('Compila correttamente i campi obbligatori.', 'err'); return; }
+      const f = new FormData(pf), v = k => String(f.get(k) || '').trim();
+      const consumo = v('consumo') + ' ' + v('unita'), nome = v('nome') + ' ' + v('cognome');
+      const tecnici = {};
+      if (v('pagina')) tecnici['Pagina di invio'] = v('pagina');
+      if (v('referrer')) tecnici['Provenienza (referrer)'] = v('referrer');
+      ['source', 'medium', 'campaign', 'content', 'term'].forEach(k => { if (v('utm_' + k)) tecnici['UTM ' + k] = v('utm_' + k); });
+      pbtn.disabled = true; setMsg('Invio in corso…');
+      try {
+        await RI.send(Object.assign({
+          'Nome': v('nome'), 'Cognome': v('cognome'), 'Telefono': v('telefono'), 'Email': v('email') || 'Non indicata',
+          'Comune': v('comune'), 'CAP': v('cap'), 'Tipo di tetto': v('tetto'), 'Consumo': consumo,
+          'Servizio di interesse': v('servizio') || 'Preventivo fotovoltaico', 'Note': v('note') || '—'
+        }, tecnici, {
+          'Accettazione termini e Informativa Privacy': 'Sì — ' + RI.now(),
+          _subject: 'Richiesta preventivo dal sito — ' + nome + ' — ' + v('comune'), _template: 'table', _captcha: 'false'
+        }));
+        pf.hidden = true; pok.hidden = false; pok.focus();
+      } catch (err) {
+        setMsg('Invio automatico non riuscito: si apre la tua posta per completare la richiesta.', 'err');
+        RI.mailto('Richiesta preventivo dal sito — ' + nome + ' — ' + v('comune'),
+          `Nome: ${v('nome')}\nCognome: ${v('cognome')}\nTelefono: ${v('telefono')}\nEmail: ${v('email')}\nComune: ${v('comune')}\nCAP: ${v('cap')}\nTipo di tetto: ${v('tetto')}\nConsumo: ${consumo}\nServizio: ${v('servizio')}\n\n(Pagina: ${v('pagina')})`);
+      } finally { pbtn.disabled = false; }
+    });
+  }
+
   /* Comparsa progressiva degli elementi .rv (sezione Incentivi): solo con JS, senza JS tutto resta visibile. */
   (function () {
     var els = document.querySelectorAll('.rv');
@@ -254,13 +308,13 @@
     rng.addEventListener('input', aggiorna); aggiorna();
     var cta = root.querySelector('[data-sim-cta]');
     cta.addEventListener('click', function () {
-      var v = +rng.value, f = document.getElementById('quoteForm');
-      if (!f) return;
-      if (f.elements.comune && citta.value.trim()) f.elements.comune.value = citta.value.trim();
-      if (f.elements.tipo) f.elements.tipo.value = 'Privato';
-      if (f.elements.messaggio) f.elements.messaggio.value = 'Richiesta dal simulatore. Immobile: ' + (citta.value.trim() || 'non indicato') +
-        ' · Tetto: ' + tetto() + ' · Spesa annua energia: ' + fmt(v) + ' €. Stime mostrate: con accumulo da ' + fmt(arr(v * .7)) + ' a ' + fmt(arr(v * .8)) +
-        ' € l’anno; senza accumulo da ' + fmt(arr(v * .5)) + ' a ' + fmt(arr(v * .6)) + ' € l’anno (indicative).';
+      var u = new URL('preventivo.html', location.href), c = citta.value.trim();
+      if (c) u.searchParams.set('comune', c);
+      u.searchParams.set('tetto', tetto() === 'Piano' ? 'Piano' : 'Inclinato');
+      u.searchParams.set('consumo', String(+rng.value)); u.searchParams.set('unita', '€/anno');
+      u.searchParams.set('servizio', 'Fotovoltaico domestico');
+      u.searchParams.set('note', 'Richiesta dal simulatore di risparmio (stime indicative).');
+      cta.setAttribute('href', 'preventivo.html' + u.search);
     });
   })();
 })();
