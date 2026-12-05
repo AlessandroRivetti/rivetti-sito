@@ -502,7 +502,7 @@ def quote_form(tipo=''):
     </form>'''
 
 
-def contact_section(p, titolo='Richiedi un preventivo o un sopralluogo', lead=None, tipo='', form=None):
+def contact_section(p, titolo='Richiedi un preventivo o un sopralluogo', lead=None, tipo='', form=None, info=True):
     lead = lead or 'Chiamaci, scrivici su WhatsApp o compila il modulo: ti ricontatteremo per un sopralluogo e un preventivo dettagliato.'
     tel_noscript = ' · '.join(D.TELEFONI)
     return f'''<section class="sec contact" id="contatti">
@@ -510,7 +510,7 @@ def contact_section(p, titolo='Richiedi un preventivo o un sopralluogo', lead=No
   <div class="contact-wrap">
     <div>
       <div class="phone-cards">{phone_cards()}</div>
-      {info_list()}
+      {info_list() if info else ''}
     </div>
     {form or quote_form(tipo)}
   </div>
@@ -570,7 +570,7 @@ def prev_form():
 def preventivo_section(p):
     return contact_section(p, 'Parliamo del tuo impianto',
                            'Descrivici ciò di cui hai bisogno. Puoi chiamarci, scriverci su WhatsApp oppure utilizzare il modulo: raccoglieremo le informazioni necessarie e, quando serve, organizzeremo un sopralluogo.',
-                           form=prev_form())
+                           form=prev_form(), info=False)
 
 
 # ---------------------------------------------------------------- recensioni
