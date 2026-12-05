@@ -80,6 +80,8 @@ CTA_PAGINE = {
 NUMERI = {
     'eyebrow': 'Rivetti Impianti',
     'titolo': 'Esperienza costruita sul campo',
+    'storia': {'titolo': 'Dal 2008 al tuo fianco',
+               'testo': 'Ci saremo per tutta la vita del tuo impianto. Come ci siamo stati negli ultimi 18 anni.'},
     'voci': [
         {'id': 'clienti', 'valore': '5.000+', 'etichetta': 'Clienti',
          'descrizione': 'Privati, imprese ed enti che hanno scelto Rivetti Impianti.'},
