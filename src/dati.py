@@ -91,8 +91,8 @@ NUMERI = {
         #   'Energia prodotta dagli impianti realizzati' (se il dato è cumulato)
         {'id': 'energia', 'valore': None, 'etichetta': 'Energia rinnovabile prodotta ogni anno',
          'descrizione': ''},
-        {'id': 'esperienza', 'valore': 'Dal 2008', 'etichetta': 'Dal 2008 al tuo fianco',
-         'descrizione': 'Ci saremo per tutta la vita del tuo impianto. Come ci siamo stati negli ultimi 18 anni.'},
+        {'id': 'esperienza', 'valore': 'Dal 2008', 'etichetta': 'Insieme',
+         'descrizione': 'Dal 2008 al vostro fianco e continueremo a farlo per tutta la durata dei nostri impianti. D’altronde sono passati solo 18 anni, siamo ancora giovani.'},
     ],
 }
 
