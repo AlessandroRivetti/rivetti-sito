@@ -335,12 +335,9 @@ def stats_section():
         voci.append(f'<li class="stat"><span class="n">{esc(val)}</span><b class="l">{esc(v["etichetta"])}</b>{d}</li>')
     if not voci:
         return ''
-    st = D.NUMERI.get('storia')
-    storia = (f'<div class="stats-storia"><h3>{esc(st["titolo"])}</h3><p>{esc(st["testo"])}</p></div>') if st else ''
     return f'''<section class="sec stats-sec" id="numeri" aria-labelledby="numeri-t">
   <div class="sec-head"><span class="eyebrow">{esc(D.NUMERI['eyebrow'])}</span><h2 id="numeri-t">{esc(D.NUMERI['titolo'])}</h2></div>
   <ul class="stats">{''.join(voci)}</ul>
-  {storia}
 </section>'''
 
 
