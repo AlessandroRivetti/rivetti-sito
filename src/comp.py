@@ -89,17 +89,24 @@ def canonical(path):
 
 
 def schema_azienda():
+    """LocalBusiness (sottotipo ElectricalContractor) con i dati aziendali reali e l'area servita."""
     s = D.SOCIETA
     return {
-        '@context': 'https://schema.org', '@type': 'HomeAndConstructionBusiness',
+        '@context': 'https://schema.org', '@type': ['LocalBusiness', 'ElectricalContractor'], '@id': canonical('/') + '#azienda',
         'name': D.SITO['nome'], 'legalName': s['ragione_sociale'], 'alternateName': D.SITO['nome_esteso'],
-        'url': canonical('/'), 'logo': canonical('/' + D.SITO['logo_og']),
+        'url': canonical('/'), 'logo': canonical('/' + D.SITO['logo_og']), 'image': canonical('/' + D.SITO['logo_og']),
+        'description': 'Impianti fotovoltaici, sistemi di accumulo, manutenzione e servizi tecnici per privati, imprese ed enti pubblici a Mondragone, in provincia di Caserta e in Campania.',
         'slogan': D.SITO['slogan'], 'foundingDate': str(D.SITO['anno_inizio']),
         'founder': {'@type': 'Person', 'name': s['fondatore']},
         'vatID': 'IT' + s['piva_cf'], 'taxID': s['piva_cf'], 'email': s['email'],
-        'telephone': '+39' + digits(D.TELEFONI[0]),
+        'telephone': '+39 ' + D.TELEFONI[0],
         'address': {'@type': 'PostalAddress', 'streetAddress': s['via'], 'postalCode': s['cap'],
                     'addressLocality': s['comune'], 'addressRegion': s['provincia'], 'addressCountry': 'IT'},
+        'areaServed': [
+            {'@type': 'City', 'name': s['comune']},
+            {'@type': 'AdministrativeArea', 'name': 'Provincia di Caserta'},
+            {'@type': 'AdministrativeArea', 'name': s['regione']},
+        ],
     }
 
 

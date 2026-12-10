@@ -32,7 +32,7 @@ SOCIETA = {
     'ragione_sociale_breve': 'RM Impianti di Alessandro Rivetti S.a.s.',
     'piva_cf': '03428210615',
     'rea': 'CE-243308',
-    'via': 'Via Landolfo',
+    'via': 'Via Landolfo 15',
     'cap': '81034',
     'comune': 'Mondragone',
     'provincia': 'CE',

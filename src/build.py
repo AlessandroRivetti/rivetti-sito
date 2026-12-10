@@ -30,14 +30,14 @@ esc, qa = C.esc, C.qa
 # ----------------------------------------------------------------------------- pagine: metadati SEO
 PAGINE = {
     'home': dict(path='/', file='index.html',
-                 title='Impianti Fotovoltaici e Termoidraulici | Rivetti Impianti',
-                 desc='Dal 2008 progettiamo, realizziamo e manteniamo impianti fotovoltaici, termoidraulici e sistemi energetici per privati, imprese ed enti pubblici.'),
+                 title='Impianti Fotovoltaici Mondragone, Caserta | Rivetti Impianti',
+                 desc='Impianti fotovoltaici e sistemi di accumulo a Mondragone, in provincia di Caserta e in Campania: progetto, installazione e manutenzione dal 2008.'),
     'privati': dict(path='/privati.html', file='privati.html', crumbs=[('Privati', '/privati.html')],
-                    title='Fotovoltaico, Solare Termico e Servizi per Privati | Rivetti Impianti',
-                    desc='Impianti fotovoltaici, solare termico, lavaggio moduli, termografia, manutenzione e monitoraggio per la tua casa.'),
+                    title='Fotovoltaico con Accumulo Casa a Caserta | Rivetti Impianti',
+                    desc='Impianti fotovoltaici con sistemi di accumulo per la tua casa a Mondragone, Caserta e in Campania: progetto, installazione, manutenzione e monitoraggio.'),
     'imprese': dict(path='/imprese.html', file='imprese.html', crumbs=[('Imprese', '/imprese.html')],
-                    title='Fotovoltaico Industriale, O&M e CER per Imprese | Rivetti Impianti',
-                    desc='Fotovoltaico industriale, O&M, lavaggio moduli, termografia e Comunità Energetiche Rinnovabili (CER) per le aziende.'),
+                    title='Fotovoltaico Industriale a Caserta | Rivetti Impianti',
+                    desc='Impianti fotovoltaici industriali, sistemi di accumulo e manutenzione fotovoltaico per aziende a Mondragone, Caserta e in Campania. O&M, lavaggio e CER.'),
     'pa': dict(path='/pubblica-amministrazione.html', file='pubblica-amministrazione.html', crumbs=[('Pubblica Amministrazione', '/pubblica-amministrazione.html')],
                title='Fotovoltaico e Riqualificazione per la PA | Rivetti Impianti',
                desc='Fotovoltaico PA, riqualificazione energetica, manutenzione e assistenza per la Pubblica Amministrazione.'),
@@ -48,8 +48,8 @@ PAGINE = {
                     title='Offerte Speciali | Rivetti Impianti',
                     desc='Offerte per fotovoltaico con accumulo, climatizzazione, caldaie e manutenzione: prezzi chiari, detrazione fiscale 50% e finanziamento a tasso agevolato.'),
     'contatti': dict(path='/contatti.html', file='contatti.html', crumbs=[('Contatti', '/contatti.html')],
-                     title='Contatti e Richiesta di Sopralluogo | Rivetti Impianti',
-                     desc='Contatta Rivetti Impianti: telefono, WhatsApp, email e modulo per richiedere un sopralluogo o un preventivo.'),
+                     title='Contatti e Preventivo a Mondragone (CE) | Rivetti Impianti',
+                     desc='Contatta Rivetti Impianti a Mondragone (CE): telefono, WhatsApp e modulo per un preventivo su impianti fotovoltaici e accumulo in Campania.'),
     'preventivo': dict(path='/preventivo.html', file='preventivo.html', crumbs=[('Richiedi un preventivo', '/preventivo.html')],
                        title='Richiedi un Preventivo Gratuito | Rivetti Impianti',
                        desc='Richiedi un preventivo gratuito a Rivetti Impianti: compila il modulo con comune, CAP, tipo di tetto e consumo, un tecnico ti darà tutte le informazioni.'),
@@ -67,11 +67,11 @@ def pagina(key):
     p = dict(PAGINE[key], key=key)
     schema = []
     if key == 'home':
-        schema = [C.schema_azienda()]
+        schema = [C.schema_azienda(), C.schema_faq(key)]
     elif key in ('contatti', 'preventivo'):
         schema = [C.schema_azienda(), C.schema_briciole(p)]
     elif key in ('privati', 'imprese', 'pa'):
-        schema = [C.schema_briciole(p), C.schema_faq(key)]
+        schema = [C.schema_azienda(), C.schema_briciole(p), C.schema_faq(key)]
     elif 'crumbs' in p:
         schema = [C.schema_briciole(p)]
     p['schema'] = schema
