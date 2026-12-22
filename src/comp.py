@@ -186,7 +186,7 @@ def nav(p, pre=''):
         f'<div class="dropdown-menu dropdown-3-col">{bon}</div></div>',
         f'<a href="{pre}index.html#informazioni">Chi siamo</a>',
         f'<a href="{pre}lavora-con-noi.html"{act("lavora-con-noi")}{cur("lavora-con-noi")}>Lavora con noi</a>',
-        f'<a class="nav-offerte{" active" if p["key"] == "offerte" else ""}" href="{pre}offerte.html" data-spy="offerte"{cur("offerte")}>Offerte</a>',
+        *([f'<a class="nav-offerte{" active" if p["key"] == "offerte" else ""}" href="{pre}offerte.html" data-spy="offerte"{cur("offerte")}>Offerte</a>'] if D.OFFERTE_ATTIVE else []),
         f'<a href="{pre}preventivo.html" data-spy="contatti"{act("preventivo")}{cur("preventivo")}>Contatti</a>',
         f'<a href="{H("recensioni")}" data-spy="recensioni" data-rev hidden>Cosa dicono di noi</a>',
     ]
@@ -222,7 +222,7 @@ def footer(p, pre=''):
     nav_links = [('Privati', f'{pre}privati.html'), ('Imprese', f'{pre}imprese.html'), ('Pubblica Amministrazione', f'{pre}pubblica-amministrazione.html')]
     if ha_realizzazioni():
         nav_links.append(('Realizzazioni', f'{pre}realizzazioni.html'))
-    nav_links += [('Offerte', f'{pre}offerte.html'), ('Bonus &amp; Incentivi', H('incentivi')), ('Chi siamo', f'{pre}index.html#informazioni'), ('Lavora con noi', f'{pre}lavora-con-noi.html'),
+    nav_links += ([('Offerte', f'{pre}offerte.html')] if D.OFFERTE_ATTIVE else []) + [('Bonus &amp; Incentivi', H('incentivi')), ('Chi siamo', f'{pre}index.html#informazioni'), ('Lavora con noi', f'{pre}lavora-con-noi.html'),
                   ('Contatti', f'{pre}preventivo.html'), ('Cosa dicono di noi', H('recensioni'))]
     links = ''.join(f'<a href="{h}"{" data-rev hidden" if h.endswith("#recensioni") else ""}>{l}</a>' for l, h in nav_links)
     logo = f'{pre}{D.SITO["logo_chiaro"]}'

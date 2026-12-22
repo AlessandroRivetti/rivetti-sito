@@ -26,6 +26,10 @@ SITO = {
     'logo_og': 'assets/logo-rivetti.png',            # immagine di anteprima per i social
 }
 
+# Pagina «Offerte»: True = visibile (menu, footer, sitemap, pagina); False = oscurata temporaneamente.
+# Con False la pagina non viene generata, sparisce da menu/footer/sitemap e /offerte.html rimanda alla Home.
+OFFERTE_ATTIVE = False
+
 # ----------------------------------------------------------------------------- SOCIETÀ
 SOCIETA = {
     'ragione_sociale': 'RM IMPIANTI DI ALESSANDRO RIVETTI S.A.S.',

@@ -8,6 +8,7 @@ Genera il sito: index, privati, imprese, pubblica-amministrazione, contatti, (re
 I contenuti si modificano in src/dati.py; il codice delle pagine è in src/comp.py e in questo file.
 Ogni build esegue anche i controlli automatici (link, titoli, H1, SVG, TODO): se qualcosa non va, si ferma.
 """
+import json
 import math
 import os
 import re
@@ -434,14 +435,23 @@ def main():
     if attivi:
         funzioni.append(realizzazioni)
         funzioni += [(lambda r=r: progetto(r)) for r in attivi]
-    funzioni += [lavora_con_noi, offerte, contatti, preventivo, pagina_404]
+    funzioni += [lavora_con_noi] + ([offerte] if D.OFFERTE_ATTIVE else []) + [contatti, preventivo, pagina_404]
     # niente file orfani: pagine di dettaglio o elenco di build precedenti che ora non devono esistere
     voluti = {'realizzazioni.html'} if attivi else set()
     voluti |= {P.pagina_progetto(r) for r in attivi}
     for f in os.listdir(out):
         if (f == 'realizzazioni.html' or re.fullmatch(r'progetto-[a-z0-9-]+\.html', f)) and f not in voluti:
             os.remove(os.path.join(out, f))
+    if not D.OFFERTE_ATTIVE and os.path.exists(os.path.join(out, 'offerte.html')):      # pagina oscurata: il file va da parte, non si cancella
+        dest = os.path.join(ROOT, 'backup-offerte-nascosta')
+        os.makedirs(dest, exist_ok=True)
+        shutil.move(os.path.join(out, 'offerte.html'), os.path.join(dest, 'offerte.html'))
     pagine = scrivi(out, funzioni)
+    if not demo:                                                    # vercel.json: /offerte.html rimanda alla Home finché la pagina è oscurata
+        rd = [{'source': '/index.html', 'destination': '/', 'permanent': True}]
+        if not D.OFFERTE_ATTIVE:
+            rd.append({'source': '/offerte.html', 'destination': '/', 'permanent': False})
+        open(os.path.join(ROOT, 'vercel.json'), 'w', encoding='utf-8').write(json.dumps({'redirects': rd}, indent=2) + '\n')
     files = [p['file'] for p in pagine]
     percorsi = [p['path'] for p in pagine if not p.get('noindex')]
     open(os.path.join(out, 'sitemap.xml'), 'w', encoding='utf-8').write(sitemap(percorsi, out))
